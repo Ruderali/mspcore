@@ -1,0 +1,103 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mspcore"
+dynamic = ["version"]
+description = "Shared HTTP, auth, pagination and model plumbing for small Python clients of MSP platform APIs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Rowan", email = "brookerowan@gmail.com"}
+]
+keywords = ["msp", "api", "sdk", "rest", "client", "pagination", "oauth2"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Systems Administration",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    "requests>=2.31.0",
+    "cachetools>=5.3.0",
+]
+
+[project.optional-dependencies]
+testing = [
+    "responses>=0.23.0",
+    "pytest>=7.4.0",
+]
+dev = [
+    "mspcore[testing]",
+    "pytest-cov>=4.1.0",
+    "black>=23.7.0",
+    "ruff>=0.4.0",
+    "mypy>=1.5.0",
+    "types-requests>=2.31.0",
+    "types-cachetools>=5.3.0",
+    "build>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Ruderali/mspcore"
+Documentation = "https://github.com/Ruderali/mspcore/blob/main/docs/api-reference.md"
+Repository = "https://github.com/Ruderali/mspcore"
+Issues = "https://github.com/Ruderali/mspcore/issues"
+
+[tool.hatch.version]
+path = "src/mspcore/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mspcore"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src/mspcore"]
+addopts = "--doctest-modules --cov=mspcore --cov-report=term-missing"
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4"]
+# Keep Optional[...] / Union[...] spelling: model dataclasses are introspected with
+# typing.get_type_hints(), and "X | None" does not evaluate at runtime on Python 3.9.
+ignore = ["UP007", "UP045"]
+
+[tool.mypy]
+python_version = "3.10"  # lowest mypy 2.x accepts; ruff (py39) and CI guard 3.9 syntax
+strict = true
+warn_unreachable = true
+files = ["src/mspcore"]
+
+[[tool.mypy.overrides]]
+module = ["responses", "responses.*"]
+ignore_missing_imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["N818"]  # throwaway exception classes in tests
